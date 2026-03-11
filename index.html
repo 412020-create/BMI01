@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>現代 BMI 計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        .result-badge {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="glass-card w-full max-w-md p-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">BMI 健康計算機</h1>
+        
+        <div class="space-y-6">
+            <!-- 身高輸入 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">身高 (公分)</label>
+                <input type="number" id="height" placeholder="例如: 175" 
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+            </div>
+
+            <!-- 體重輸入 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">體重 (公斤)</label>
+                <input type="number" id="weight" placeholder="例如: 70" 
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+            </div>
+
+            <!-- 計算按鈕 -->
+            <button onclick="calculateBMI()" 
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow-lg transition transform hover:-translate-y-1">
+                開始計算
+            </button>
+
+            <!-- 結果顯示區域 -->
+            <div id="result-container" class="hidden mt-6 p-6 rounded-xl border-2 text-center">
+                <p class="text-gray-600 text-sm mb-1">您的 BMI 指數為</p>
+                <div id="bmi-value" class="text-4xl font-black mb-2">--</div>
+                <div id="bmi-status" class="inline-block px-4 py-1 rounded-full text-white font-bold text-sm mb-4">--</div>
+                <p id="bmi-suggestion" class="text-gray-700 text-sm leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- BMI 標準表 -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 text-center">BMI 標準參考 (18歲以上)</h2>
+            <div class="grid grid-cols-2 gap-2 text-[10px] text-gray-500">
+                <div class="flex justify-between border-b pb-1"><span>過輕</span><span>< 18.5</span></div>
+                <div class="flex justify-between border-b pb-1"><span>正常</span><span>18.5 - 24</span></div>
+                <div class="flex justify-between border-b pb-1"><span>過重</span><span>24 - 27</span></div>
+                <div class="flex justify-between border-b pb-1"><span>肥胖</span><span>> 27</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const heightInput = document.getElementById('height');
+            const weightInput = document.getElementById('weight');
+            const resultContainer = document.getElementById('result-container');
+            const bmiValueDisplay = document.getElementById('bmi-value');
+            const bmiStatusDisplay = document.getElementById('bmi-status');
+            const bmiSuggestionDisplay = document.getElementById('bmi-suggestion');
+
+            const h = parseFloat(heightInput.value) / 100; // 轉公尺
+            const w = parseFloat(weightInput.value);
+
+            if (isNaN(h) || isNaN(w) || h <= 0 || w <= 0) {
+                alert("請輸入正確的身高與體重數值！");
+                return;
+            }
+
+            const bmi = (w / (h * h)).toFixed(1);
+            bmiValueDisplay.innerText = bmi;
+            resultContainer.classList.remove('hidden');
+
+            let status = "";
+            let color = "";
+            let borderColor = "";
+            let suggestion = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                color = "bg-blue-500";
+                borderColor = "border-blue-200";
+                suggestion = "建議多補充營養，並搭配規律運動來增加肌肉量。";
+            } else if (bmi < 24) {
+                status = "健康體重";
+                color = "bg-green-500";
+                borderColor = "border-green-200";
+                suggestion = "非常棒！您的體重在標準範圍內，請繼續保持健康的飲食與運動習慣。";
+            } else if (bmi < 27) {
+                status = "體重過重";
+                color = "bg-yellow-500";
+                borderColor = "border-yellow-200";
+                suggestion = "要注意囉！建議減少攝取高熱量食物，增加日常活動量。";
+            } else if (bmi < 30) {
+                status = "輕度肥胖";
+                color = "bg-orange-500";
+                borderColor = "border-orange-200";
+                suggestion = "健康警訊！建議諮詢醫師或營養師，規劃合適的減重計畫。";
+            } else {
+                status = "中重度肥胖";
+                color = "bg-red-600";
+                borderColor = "border-red-200";
+                suggestion = "肥胖可能引發多種慢性疾病，建議立即尋求專業醫療建議進行體重管理。";
+            }
+
+            // 更新介面
+            bmiStatusDisplay.innerText = status;
+            bmiStatusDisplay.className = `inline-block px-4 py-1 rounded-full text-white font-bold text-sm mb-4 ${color}`;
+            resultContainer.className = `mt-6 p-6 rounded-xl border-2 text-center bg-white ${borderColor}`;
+            bmiValueDisplay.className = `text-4xl font-black mb-2 ${color.replace('bg-', 'text-')}`;
+            bmiSuggestionDisplay.innerText = suggestion;
+        }
+    </script>
+</body>
+</html>
